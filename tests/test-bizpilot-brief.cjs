@@ -1,0 +1,30 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const {readFileSync}=require('node:fs')
+const {join}=require('node:path')
+const vm=require('node:vm')
+const js=readFileSync(join(__dirname,'../docs/app/district.js'),'utf8')
+const {pages}=vm.runInNewContext(js+'\nDistrict')
+const progress={active:7,target_active_merchants:10,days_left:6}
+const merchant={merchant_id:'M008',merchant_name:'演练门店',order_count:1}
+test('No candidates or unreliable totals must not fabricate a recommendation',()=>{
+  assert.equal(pages({ok:false})[0].action,undefined)
+  const list=pages({...progress,candidates:[]})
+  assert.equal(list.length,1)
+  assert.equal(list[0].path,'radar')
+  assert.match(list[0].title,/还差 3 家/)
+})
+test('Native and preview fields generate the same briefing without conflating zero and unknown',()=>{
+  const local=pages({...progress,picks:[{...merchant,weekly_orders:0}]})
+  const preview=pages({...progress,candidates:[{...merchant,redeemed_orders:0}]})
+  assert.deepEqual(local,preview)
+  assert.equal(local.length,2)
+  assert.equal(local[0].path,'plan')
+  assert.equal(local[1].id,'M008')
+  assert.match(local[1].note,/核销 0 单/)
+  assert.match(pages({...progress,picks:[merchant]})[1].note,/待补充/)
+})
+test('Achieved and exceeded goals keep distinct wording',()=>{
+  assert.match(pages({...progress,active:10,days_left:0})[0].title,/已达成/)
+  assert.match(pages({...progress,active:12})[0].title,/超出目标 2 家/)
+})

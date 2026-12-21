@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 564" width="1120" height="564" fill="#292e2b" font-family="-apple-system, BlinkMacSystemFont, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16">
+<title>商拓副驾 · BizPilot</title>
+<desc>工作台示意图。左侧是销售工具，右侧是十二月动销简报、任务输入框和 API Key 入口。</desc>
+<rect width="1120" height="564" rx="22" fill="#dfdfd9"/>
+<rect x="9" y="9" width="1102" height="546" rx="16" fill="#fafaf8"/>
+<rect x="9" y="9" width="264" height="546" rx="16" fill="#f1f0ec"/>
+<path stroke="#dcdcd7" d="M273 19V544M32 170h216M32 465h216"/>
+<rect x="37" y="34" width="34" height="34" rx="8"/>
+<path d="M0 23 7 11h5L5 23zm8 0L19 4h5L13 23zm8 0L27 4h5L21 23z" transform="translate(43 41) scale(.7)" fill="#fff"/>
+<text x="82" y="57" font-weight="650" font-size="19">商拓副驾</text>
+<path stroke="#7a807b" fill="none" stroke-width="1.6" d="M228 45h18v14h-18ZM234 45v14"/>
+<text x="39" y="200" font-size="13" fill="#81847e">商拓助手</text>
+<rect x="24" y="208" width="232" height="36" rx="8" fill="#fff" stroke="#e2e2de"/>
+<g transform="translate(39 110)"><path d="M3 12h18M12 3v18" stroke="#474d47" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -15) scale(.82)"/><text x="33">新对话</text></g>
+<g transform="translate(39 147)"><path d="M3 3v6h6M3 9a9 9 0 1 1 0 6M12 7v5l4 2" stroke="#474d47" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -15) scale(.82)"/><text x="33">最近任务</text></g>
+<g transform="translate(39 229)"><path d="M3 10v11h18V10M2 10l3-7h14l3 7H2M9 21v-6h6v6" stroke="#474d47" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -15) scale(.82)"/><text x="33">进店攻防卡</text><text x="201" font-size="13" text-anchor="end" fill="#787d75">拜访前</text></g>
+<g transform="translate(39 269)"><path d="M17 13v8H4V4h9M9 15l1-4 9-9 3 3-9 9Z" stroke="#474d47" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -15) scale(.82)"/><text x="33">拜访跟进</text><text x="201" font-size="13" text-anchor="end" fill="#787d75">拜访后</text></g>
+<g transform="translate(39 309)"><path d="M12 2l9 4v5q0 6-9 11-9-5-9-11V6ZM8 11l3 3 5-6" stroke="#474d47" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -15) scale(.82)"/><text x="33">准入与陪练</text><text x="201" font-size="13" text-anchor="end" fill="#787d75">上架前</text></g>
+<g transform="translate(39 349)"><path d="M3 3v18h19M8 15v-4m5 4V5m5 10V8" stroke="#474d47" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -15) scale(.82)"/><text x="33">KPI 雷达</text><text x="201" font-size="13" text-anchor="end" fill="#787d75">月度复盘</text></g>
+<g transform="translate(39 389)"><path d="M3 4h18v14H9l-6 4ZM8 9h8M8 13h5" stroke="#474d47" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -15) scale(.82)"/><text x="33">老板陪练</text></g>
+<g transform="translate(39 429)"><path d="M12 2q0 10 10 10-10 0-10 10 0-10-10-10Q12 12 12 2Z" stroke="#474d47" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -15) scale(.82)"/><text x="33">明日联合方案</text></g>
+<g transform="translate(39 503)"><path d="M4 8h16l1 13H3ZM8 8V6a4 4 0 0 1 8 0v2" stroke="#474d47" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -15) scale(.82)"/><text x="33">商家数据</text><text x="201" font-size="13" text-anchor="end" fill="#787d75">24 家</text></g>
+<g transform="translate(371 147)">
+<path d="M0 23 7 11h5L5 23zm8 0L19 4h5L13 23zm8 0L27 4h5L21 23z" fill="#474c46"/><text x="42" y="20" font-size="18" font-weight="600">商拓副驾</text>
+<path d="M129 6v15" stroke="#cecfca"/><text x="145" y="19" fill="#737871" font-size="15">12 月仿真简报</text>
+<path stroke="#d1d3cd" stroke-width="3" d="M578 13h24m11 0h24"/><path stroke="#494f49" stroke-width="3" d="M543 13h24"/>
+<text y="85" font-size="34" font-weight="600">本月动销还差 3 家</text>
+<path stroke="#637f6a" stroke-width="6" d="M515 86l6-25"/>
+<path stroke="#637f6a" stroke-width="6" d="M528 86l6-25"/>
+<path stroke="#637f6a" stroke-width="6" d="M541 86l6-25"/>
+<path stroke="#637f6a" stroke-width="6" d="M554 86l6-25"/>
+<path stroke="#637f6a" stroke-width="6" d="M567 86l6-25"/>
+<path stroke="#637f6a" stroke-width="6" d="M580 86l6-25"/>
+<path stroke="#637f6a" stroke-width="6" d="M593 86l6-25"/>
+<path stroke="#d8d9d4" stroke-width="6" d="M606 86l6-25"/>
+<path stroke="#d8d9d4" stroke-width="6" d="M619 86l6-25"/>
+<path stroke="#d8d9d4" stroke-width="6" d="M632 86l6-25"/>
+<text y="128" fill="#71786f" font-size="17">已完成 7 / 10 家　·　剩余 6 天</text>
+<text x="511" y="128" font-size="16" fill="#485e50">查看跟进计划</text>
+<path d="M620 122h16m-6-6 6 6-6 6" stroke="#485e50" fill="none" stroke-width="1.5"/>
+<rect x="-6" y="165" width="658" height="140" rx="22" fill="#000" opacity=".035"/>
+<rect x="-7" y="160" width="658" height="140" rx="22" fill="white" stroke="#d6d7d1"/>
+<text x="17" y="204" font-size="18">明天应该重点跟进哪几家店，怎么跟老板聊？</text>
+<path stroke="#696e69" stroke-width="1.6" fill="none" d="M19 259h18v15H19ZM25 259v15M75 259h6v6h-6zm10 0h6v6h-6zm0 10h6v6h-6zm-10 0h6v6h-6z"/>
+<path d="M56 258v17m139-17v17" stroke="#dedfda"/>
+<text x="102" y="272" fill="#525951" font-size="15">本地工具 ﹀</text><text x="213" y="272" fill="#525951" font-size="15">API Key</text>
+<circle cx="610" cy="264" r="21"/><path d="M610 274v-20m-8 8 8-8 8 8" stroke="white" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
