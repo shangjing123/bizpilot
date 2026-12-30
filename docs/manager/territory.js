@@ -152,7 +152,7 @@ screens.editEvent=(id,storeId)=>{
  modal(id==='new'?'添加经营节点':'编辑经营节点',field('名称',input('event-title',e.title,'text','maxlength="46"'))+
  '<div class="cols">'+field('节点类型',select('kind',['城市','行业','商家','项目'].map(k=>[k,k]),e.kind))+field('经营日期',input('eday',e.day,'date'))+
  field('提前提醒天数',input('lead',e.lead,'number','min="0" max="180"'))+field('负责人',select('ewho',membersList(),e.who))+'</div>'+
- field('关联门店',select('eshop',shopsList,e.shop))+
+ field('关联门店',select('eshop',shopsList(),e.shop))+
  `<label class="check"><input id="annual" type="checkbox" ${e.annual?'checked':''}>每年同一天重复</label>`+
  field('历年经验与本次计划',textArea('notes',e.notes,1200))+
  hint('修改节点只影响后续提醒，已分配的任务保持原安排。')+flex(main('saveEvent:'+id,'保存节点'),id!=='new'?soft('retire:'+id,'停止后续提醒'):''))

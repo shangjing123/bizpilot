@@ -83,3 +83,42 @@ test('Password verification and token hashing happen in the function, never in t
  assert.notEqual(user.verifier,form.password)
  await assert.rejects(dispatch('login',{...form,password:'wrong-example'},null,db),/credentials/)
 })
+test('Actual manager forms render store lists, default to the bound seat and submit a complete task',async()=>{
+ const vm=require('node:vm'),fs=require('node:fs')
+ const stores=require('../docs/app/overview.json').stores
+ const elements={}
+ const document={
+  head:{insertAdjacentHTML(){}},addEventListener(){},querySelectorAll:()=>[],
+  querySelector:selector=>elements[selector]??={value:'',addEventListener(){},showModal(){},contains(){return false}}
+ }
+ const text=['workspace','projects','territory'].map(name=>
+  fs.readFileSync(require.resolve('../docs/manager/'+name+'.js'),'utf8')).join('\n')
+ const ui=vm.runInNewContext(text+`
+ let dirty=false
+ stores=fixtureStores
+ state=C.seed()
+ state.tasks=[]
+ account={cloud:true,name:'manager',bindings:{u01:'rep'},rev:1}
+ refresh=()=>{}
+ showNotice=()=>{}
+ ;({screens,actions,dlg})`,
+ {City,document,District:{style:''},fixtureStores:stores,structuredClone,I:{},icon:()=>'',Access:{local:false,
+   api:async(action,body)=>{
+    assert.equal(action,'save')
+    assert.equal(body.state.tasks[0].who,'u01')
+    assert.equal(body.state.tasks[0].title,'现场回访')
+    checkState(body.state)
+    return {name:'manager',cloud:true,bindings:{u01:'rep'},state:body.state,rev:2}
+   }}})
+ for(const [id,v] of Object.entries({owner:'u01',status:'待处理',due:City.today(),'task-title':'现场回访',merchant:'',result:''})){
+  document.querySelector('#'+id).value=v
+ }
+ ui.screens.task('new')
+ assert.match(ui.dlg.innerHTML,/value="u01" selected/)
+ assert.match(ui.dlg.innerHTML,/不关联单店/)
+ assert.match(elements['#conflicts'].textContent,/同步给账号 rep/)
+ await ui.actions.saveTask('new')
+ assert.match(ui.dlg.innerHTML,/现场回访/)
+ ui.screens.editEvent('new')
+ assert.match(ui.dlg.innerHTML,/关联门店/)
+})

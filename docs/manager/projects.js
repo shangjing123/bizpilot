@@ -172,7 +172,7 @@ screens.task=(id,who,shopId)=>{
  if(id==='new'&&project().closed)throw Error('请切换到进行中的项目，或重新开启项目。')
  const t=id==='new'?{who:who||Object.keys(account.bindings||{})[0]||'u00',shop:shopId||'',day:C.today(),status:'待处理',title:'',feedback:'',project:state.active}:state.tasks.find(t=>t.id===id)
  const scope=state.projects.find(p=>p.id===t.project)
- const subset=shopsList.filter(([mid])=>!mid||C.eligible(scope,shop(mid)))
+ const subset=shopsList().filter(([mid])=>!mid||C.eligible(scope,shop(mid)))
  if(t.shop&&!C.eligible(scope,shop(t.shop)))throw Error('门店不在本项目行业范围内，请先切换项目。')
  modal(id==='new'?'安排任务':'工作跟进',field('具体动作',input('task-title',t.title,'text','maxlength="90"'))+
   '<div class="cols">'+field('负责人',select('owner',membersList(),t.who))+field('截止日',input('due',t.day,'date'))+'</div>'+
