@@ -22,3 +22,8 @@ output/
 *.tar
 coverage/
 Thumbs.db
+
+# Cloud deployment settings stay outside source control
+cloudbaserc.json
+cloudbaserc.local.*
+.cloudbase/

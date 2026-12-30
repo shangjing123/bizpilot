@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f3f3f0">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://sj123-d1gecn557745e5300-1571991560.ap-shanghai.app.tcloudbase.com/bizpilot-team; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>登录 · 商拓副驾</title>
 <link rel="icon" type="image/svg+xml" href="../app/logo.svg">
-<link rel="stylesheet" href="login.css">
-<script src="../access.js" defer></script>
-<script src="login.js" defer></script>
+<link rel="stylesheet" href="login.css?v=21">
+<script src="../access.js?v=21" defer></script>
+<script src="login.js?v=21" defer></script>
 </head>
 <body>
 <main>
  <section class="cover">
   <a class="brand" href="../"><img src="../app/logo.svg" width="35" height="35" alt="">商拓副驾 <span>BizPilot</span></a>
-  <div class="headline"><p>本地生活工作台　 /　 2.0</p><h1>从一家店，<br>到一座城。</h1></div>
+  <div class="headline"><p>本地生活工作台　 /　 2.1</p><h1>从一家店，<br>到一座城。</h1></div>
   <svg class="city" viewBox="0 0 400 285" aria-hidden="true">
    <g fill="#496954" fill-opacity=".075" stroke="#52755c" stroke-opacity=".34">
     <circle cx="111" cy="184" r="65"/><circle cx="304" cy="71" r="48"/>
@@ -47,6 +47,7 @@
     <button type="button" data-demo="sales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v9h16v-9M2 9l2-6h16l2 6Q22 15 17 11Q15 15 12 11Q9 15 7 11Q2 15 2 9ZM9 21v-5h6v5"/></svg>体验销售副驾</button>
     <button type="button" data-demo="manager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M4 21V8l7-3v16M11 11l9-4v14M7 11v1m0 3v1m8-3v1m0 3v1"/></svg>体验城市经理人</button>
   </div>
+  <button type="button" id="legacy" hidden>使用旧版浏览器账号</button>
   <p id="scope">仅供仿真演练，请勿使用工作密码或真实客户资料。</p>
   <noscript>请启用 JavaScript 后再登录。</noscript>
  </section>

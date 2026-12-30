@@ -141,3 +141,8 @@ td b{font-weight:550}
  .di-controls .upload{padding-inline:1px}
 }
 @media(max-width:410px){.di-mode{font-size:.82rem}.di-controls .api-entry{font-size:.81rem}.di-controls{gap:1px}.content .flex{gap:6px}.di-controls .di-mode{padding-inline:3px}}
+
+.invite-code{margin:12px 0 9px;font:600 16px/1.65 ui-monospace,monospace;color:#335744;overflow-wrap:anywhere;user-select:all}
+#issued .meta{margin-top:9px}
+.member .item small{overflow-wrap:anywhere}
+.member .item b{overflow-wrap:anywhere}

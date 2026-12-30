@@ -3,6 +3,9 @@
 const Access=(()=>{
  const root=new URL('./',document.currentScript.src)
  const local=['localhost','127.0.0.1'].includes(root.hostname)
+ // Forks and standalone copies must not submit credentials to this deployment.
+ const cloud=root.href==='https://shangjing123.github.io/bizpilot/'
+ const endpoint='https://sj123-d1gecn557745e5300-1571991560.ap-shanghai.app.tcloudbase.com/bizpilot-team'
  const ticket='bizpilot:v2:session', prefix='bizpilot:v2:account:'
  const guest={role:'guest'}, roles=['sales','manager']
  const encode=new TextEncoder(), decode=new TextDecoder()
@@ -24,7 +27,7 @@ const Access=(()=>{
   if(!r.ok)throw Error(result.error||'操作未完成。')
   return result
  }
- // Pages has no account server. Encrypt each browser profile, including its role.
+ // Legacy v2 profiles stay on-device. Opening one never sends its password to the server.
  // Only the current tab holds the unlocked key, never the password or model key.
  async function derive(password,salt){
   const material=await crypto.subtle.importKey('raw',encode.encode(password),'PBKDF2',false,['deriveKey'])
@@ -87,8 +90,40 @@ const Access=(()=>{
    return record
   })
  }
+ function hasLegacy(){
+  for(let i=0;i<localStorage.length;i++)if(localStorage.key(i)?.startsWith(prefix))return true
+  return false
+ }
+ async function request(action,data,token){
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),26000)
+  let res,result
+  try{
+   res=await fetch(endpoint,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({action,data,token}),signal:controller.signal})
+   result=await res.json()
+  }catch{
+   throw Error('云端连接中断，请检查网络。若刚才提交了内容，请先刷新确认结果。')
+  }finally{clearTimeout(timer)}
+  if(!res.ok){
+   if(result.code==='expired'&&token&&current().token===token){
+    clear()
+    if(action==='session')return guest
+    location.replace(new URL('login/',root).href)
+   }
+   throw Object.assign(Error(result.error||'云端暂时无法响应，请稍后再试。'),{code:result.code})
+  }
+  if(action==='login'||action==='register'){
+   if(!result.token)throw Error('登录未完成。')
+   remember({token:result.token})
+   delete result.token
+  }
+  return {...result,cloud:true}
+ }
  async function api(action,data={}){
+  if(action==='legacy')return unlock('login',data)
   if(action==='register'||action==='login'){
+   if(cloud)return request(action,data)
    if(!local)return unlock(action,data)
    const result=await server(action,data)
    clear();return result
@@ -96,8 +131,36 @@ const Access=(()=>{
   const session=current()
   if(action==='session'&&roles.includes(session.demo))return {role:session.demo,demo:true}
   if(local)return server(action,data)
-  if(action!=='session'&&!session.key)throw Error('请先登录。')
+  if(cloud&&session.token)return request(action,data,session.token)
+  if(!session.key){
+   if(action==='session')return guest
+   throw Error('请先登录。')
+  }
   return profile(action,data,session)
+ }
+ // Poll just the revision while visible. A full snapshot is only fetched after a change.
+ function watch(read,onUpdate,notify){
+  if(!read()?.cloud)return
+  let running=false,failed=false
+  async function tick(){
+   if(document.hidden||running||!current().token)return
+   running=true
+   try{
+    const next=await api('poll')
+    if(next.rev!==read().rev||next.joined!==!!read().state?.person){
+     const fresh=await api('session')
+     if(fresh.role==='guest'||fresh.name!==read().name)return location.reload()
+     if(fresh.rev>read().rev||!!fresh.state?.person!==!!read().state?.person)onUpdate(fresh)
+    }
+    if(failed)notify('已恢复云端连接')
+    failed=false
+   }catch(err){
+    if(!failed)notify(err.message)
+    failed=true
+   }finally{running=false}
+  }
+  document.addEventListener('visibilitychange',tick)
+  setInterval(tick,25000)
  }
  function destination(route){
   const url=new URL(route+'/',root),query=new URL(location.href).searchParams
@@ -119,7 +182,12 @@ const Access=(()=>{
   remember({demo:role});redirect({role})
  }
  async function logout(){
-  if(local&&!current().demo)await server('logout',{})
+  const session=current()
+  if(local&&!session.demo)await server('logout',{})
+  if(cloud&&session.token){
+   clear()
+   await request('logout',{},session.token).catch(()=>{})
+  }
   clear()
   location.replace(new URL('login/',root).href)
  }
@@ -138,5 +206,5 @@ const Access=(()=>{
   rootNode.replaceChildren(message,back)
  }
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
- return {local,api,enter,preview,redirect,logout,failure}
+ return {local,cloud,hasLegacy,api,enter,preview,redirect,logout,failure,watch}
 })()

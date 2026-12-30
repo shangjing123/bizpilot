@@ -29,7 +29,7 @@ const closeIcon='<svg width="19" height="19" viewBox="0 0 24 24" stroke="current
 const formatReport=v=>'<p class="plain">'+esc(v)+'</p>'
 const fmt=C.amount
 const person=id=>state.people.find(p=>p.id===id)
-const membersList=()=>state.people.map(m=>[m.id,state.teams[m.g].name+' · '+m.name+' · '+m.role])
+const membersList=()=>state.people.map(m=>[m.id,state.teams[m.g].name+' · '+m.name+' · '+m.role+(account.cloud?(account.bindings[m.id]?' · 已加入':' · 未绑定'):'')])
 const shop=id=>stores.find(s=>s.id===id)
 const shopsList=()=>[['','不关联单店'],...stores.map(m=>[m.id,m.id+' '+m.name])]
 const project=()=>state.projects.find(p=>p.id===state.active)
@@ -61,6 +61,7 @@ function warn(msg){
  else showNotice(msg)
 }
 function modal(title,html,mode=-1,sub='成都 · 城市经理人'){
+ dirty=false
  if(dlg.contains($('#toast')))document.body.append($('#toast'))
  const back=trail.length?btn('back','返回','mini'):''
  dlg.innerHTML=`<div class="between heading"><div class="row"><img src="../app/logo.svg" width="34" height="34" alt=""><div><h2 id="ttl">${esc(title)}</h2><small>${esc(sub)}</small></div></div><div class="row">${back}${btn('close',closeIcon,'circle','关闭')}</div></div>
@@ -137,7 +138,7 @@ function refresh(){
    note:reminders.length?eventLabel(reminders[0])+' · '+dayLabel(reminders[0].day):'查看年度经营安排',action:'查看经营日历',path:'calendar'}
  ]})
  $('#summary').innerHTML=tagLine('today','bell','今日安排',open.length+' 项')+tagLine('split','grid','小组认领',p.closed?'已结项':waiting?waiting+' 组待确认':'已确认')+tagLine('history','history','最近任务')
- $('#identity').textContent=(demo?'体验账号':account.name)+' · '+state.people.length+' 人'
+ $('#identity').textContent=(demo?'体验账号':account.name)+' · '+(account.cloud?'云端团队 · '+Object.keys(account.bindings).length+' 人已加入':state.people.length+' 人')
 }
 function home(){
  const sections=groups.map(([t,rows])=>`<div class="di-group"><span class="di-title">${t}</span>${rows.map(args=>tagLine(...args)).join('')}</div>`).join('')
@@ -145,13 +146,14 @@ function home(){
   <div class="district-edge" aria-hidden="true"></div>
   <nav id="desk" class="district-drawer" aria-label="城市工作台导航">
    ${btn('home','<img src="../app/logo.svg" alt="">城市经理人'+District.toggleIcon,'di-brand','收起工作台')}
-   <div class="di-group" id="summary"></div>${sections}
+   <div class="di-group" id="summary"></div>${account.cloud?'<div class="di-group">'+tagLine('team','people','邀请成员',Object.keys(account.bindings).length+' 人已加入')+tagLine('task:new','plus','分配任务')+'</div>':''}${sections}
    <section id="api-panel" aria-label="个人 API 设置"></section>
    <div class="di-group">${tagLine('about','book','数据与账号')}<a class="di-row" href="../">${ic('ext')}产品介绍</a>
    ${tagLine('logout','home','退出登录')}<small id="identity"></small></div>
   </nav>
   <div class="district-stage">
    <section class="sales-brief" aria-label="城市简报"></section>
+   ${account.cloud?'<div class="team-strip">'+btn('team','邀请成员','team-link')+btn('task:new','分配任务','team-link')+btn('tasks','工作进度','team-link')+'</div>':''}
    <div class="district-box">
     <textarea id="ask" maxlength="1500" rows="2" aria-label="输入经营问题" placeholder="输入经营问题，或把上级的项目通知拖到这里…"></textarea>
     <p id="feedback" role="status"></p>

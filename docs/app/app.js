@@ -51,6 +51,12 @@ async function boot(){
  }
  ideas=[['明天应该重点跟进哪几家店，怎么跟老板聊？','plan'],['看看'+M[3].name+'的进店攻防卡。','card:'+M[3].id],['本期还差多少核销金额才能达标？','radar'],['和餐饮店老板做四轮对话练习。','play'],['查一下哪些门店有低核销风险。','risk']]
  home();launch();customerAPI.init()
+ Access.watch(()=>signed,fresh=>{
+   if(fresh.role!==signed.role||!!fresh.state?.person!==!!signed.state?.person)return location.reload()
+   signed=fresh
+   paintTasks()
+   showNotice('团队任务已更新')
+ },showNotice)
  const action=new URLSearchParams(location.search).get('view')
  const id=new URLSearchParams(location.search).get('id')
  if(action==='card'&&byId(id))card(id)
@@ -62,6 +68,30 @@ async function boot(){
  }
 }
 let desk,signed
+function paintTasks(){
+ const el=$('#team-link')
+ if(!el)return
+ const {tasks,person}=signed.state
+ const count=tasks.filter(t=>t.who===person.id&&t.status!=='已完成').length
+ el.textContent=(signed.role==='lead'?'本组任务':'我的任务')+' · '+(count?count+' 项待办':'查看进度')+'  ›'
+}
+function joinTeam(){
+ modal('加入团队','<label>团队邀请码<input id="team-invite" autocomplete="off" maxlength="64" placeholder="粘贴经理发来的邀请码"></label>'+
+  hint('绑定后，本账号可在不同设备查看和反馈这个席位的任务。请先向经理确认席位。')+
+  '<p id="join-error" role="alert"></p>'+btn('accept','确认加入','mainbtn'),-1,'云端协作')
+}
+async function acceptInvite(){
+ const invite=$('#team-invite').value.trim(), button=$('[data-go="accept"]')
+ if(button.disabled)return
+ button.disabled=true
+ try{
+  await Access.api('join',{invite})
+  location.replace('../manager/?work=mine')
+ }catch(err){
+  if($('#join-error'))$('#join-error').textContent=err.message
+  button.disabled=false
+ }
+}
 function home(){
  const row=(a,i,title,tag='')=>btn(a,ic(i,18)+title+(tag?'<span class="di-count">'+esc(tag)+'</span>':''),'di-row')
  const style=document.createElement('style');style.textContent=District.style;document.head.append(style)
@@ -70,7 +100,7 @@ function home(){
  <nav id="desk" class="district-drawer" aria-label="工作台导航">
    ${btn('home','<img src="logo.svg?v=8" alt="">商拓副驾'+District.toggleIcon,'di-brand','收起工作台')}
    <div class="di-group"><span class="di-title">${signed.role==='lead'?'小组组长':'一线销售'} · ${signed.demo?'体验账号':esc(signed.name)}</span>
-   ${signed.state?.person?' <a class="di-row" href="../manager/?work=mine">'+ic('people',18)+(signed.role==='lead'?'本组任务':'我的任务')+'</a>':''}
+   ${signed.state?.person?' <a class="di-row" href="../manager/?work=mine">'+ic('people',18)+(signed.role==='lead'?'本组任务':'我的任务')+'</a>':signed.cloud?row('join','people','加入团队','邀请码'):''}
    <a href="../" class="di-row">${ic('home',18)}产品介绍</a>${row('new','plus','新对话')}${row('history','history','最近任务')}${row('logout','ext','退出登录')}</div>
    <div class="di-group"><span class="di-title">商拓助手</span>
      ${modes.map(([a,t,phase],i)=>row(a,['storefront','notes','secure','radar'][i],t,phase)).join('')}
@@ -90,6 +120,7 @@ function home(){
  </nav>
  <div class="district-stage">
   <section class="sales-brief" aria-label="销售简报"></section>
+  ${signed.state?.person?'<a class="team-link" id="team-link" href="../manager/?work=mine" aria-live="polite"></a>':''}
   <div class="district-box">
    <textarea id="ask" rows="2" maxlength="1500" aria-label="输入商拓任务" placeholder="输入店名或编号，查经营数据、准备话术，或记录拜访进展"></textarea>
    <p id="feedback" role="status"></p>
@@ -112,7 +143,7 @@ function home(){
     if(field.value.trim())return '已有草稿，请先处理当前内容。'
     field.value=id+' ';field.oninput();field.focus()
    })
- desk.update(S)
+ desk.update(S);paintTasks()
  const field=$('#ask'), choices=$('.di-menu'), opener=$('.di-mode')
  function options(visible){choices.hidden=!visible;opener.setAttribute('aria-expanded',String(visible))}
  opener.onclick=()=>options(choices.hidden)
@@ -236,6 +267,8 @@ function go(route){
  if(route!=='choices'&&$('.di-menu')){$('.di-menu').hidden=true;$('.di-mode').setAttribute('aria-expanded','false')}
  const [a,id]=route.split(':')
  switch(a){
+ case 'join':return joinTeam()
+ case 'accept':return acceptInvite()
  case 'logout':return Access.logout().catch(e=>showNotice(e.message))
  case 'new':desk.reset();customerAPI.action('forget-last');$('#ask').value='';$('#ask').oninput();$('#ask').focus();return
  case 'home':case 'local':dlg.close();$('#ask').focus();return

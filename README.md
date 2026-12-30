@@ -34,6 +34,15 @@
 
 ## Release history
 
+**2.1 · Cloud accounts and team collaboration**　[Open the shared sign-in page](https://shangjing123.github.io/bizpilot/login/)
+
+1. Register as a manager (城市经理人). Open 邀请成员, select an individual sales seat by name and create a single-use invitation. Share it only with the intended member. Codes expire in 24 hours.
+2. The rep chooses 凭邀请码加入团队 during sign-up. An existing cloud sales account can use 加入团队 in the drawer. Each member account binds to one seat.
+3. Select 分配任务 and save an action, owner and deadline. The assigned rep opens 我的任务, updates the status and sends feedback. A lead can also review group progress and claim group targets.
+4. Open 工作进度 as the manager to see changes. Visible pages check for new revisions every 25 seconds and on return. 同步成员反馈 checks immediately. A stale write to the same task is rejected.
+
+Returning browser-only managers can choose 使用旧版浏览器账号 on their original device, then 数据与账号 → 复制到云端. A new cloud account receives a copy after confirmation. Original data, old passwords and model keys stay on the device. Reps can create cloud accounts and join by invitation.
+
 **2.0 · City Manager and shared sign-in**　[Sign in](https://shangjing123.github.io/bizpilot/login/) · [City Manager guide in Chinese](城市经理人使用说明.md)
 
 Choose **一线销售** (field sales) or **城市经理人** (city manager) at registration. Subsequent sign-ins open the workspace for that account automatically. Both roles have guest previews. Sign out from the left drawer to switch accounts.
@@ -51,7 +60,7 @@ Try asking “锦江一组的核心商圈在哪，未来两个月要回访哪些
 
 ### Accounts and storage
 
-- **GitHub Pages** stores encrypted profiles in the current browser. Profiles do not sync across devices. Clearing site data removes them. Lost passwords cannot be recovered. Guest previews use separate sample storage. Use fictional data and a dedicated test password.
+- **Web app** uses GitHub Pages with a CloudBase function and PostgreSQL for accounts, teams, projects, calendars, tasks and feedback. Sign in again on a new device. Sessions expire in 12 hours. Use fictional data and a dedicated test password. Password recovery is unavailable. Guest previews, sales drafts and model keys stay outside the team database.
 - **Local Python server** stores accounts and projects in SQLite on this machine. Managers can issue single-use invitations valid for 24 hours. Choose **凭邀请码加入团队** at registration to inherit the invited seat’s permissions. Group leads claim group goals and sales members update their own tasks from the sales drawer. Existing local manager accounts still work.
 
 ## What is BizPilot?
@@ -76,7 +85,7 @@ The first four components share the [SQLite schema](docs/app/merchant_data/schem
 
 | Capability | Online demo | Local installation |
 | --- | --- | --- |
-| Shared sign-in | Browser profiles | Local accounts and invitations |
+| Shared sign-in | Cloud sign-in and team invitations | Local accounts and invitations |
 | Manager project import | Paste, TXT, Markdown, CSV | Also DOCX, XLSX and text PDFs on Mac |
 | Store cards, drafts, practice and KPI views | Browser | Browser |
 | Data | Public simulation | Same snapshot by default |
@@ -190,6 +199,7 @@ Example request
 
 | Location | Contents |
 | --- | --- |
+| [`cloud/`](cloud/) | Team backend, PostgreSQL schema and setup. |
 | [`docs/login/`](docs/login/) · [`docs/access.js`](docs/access.js) | Shared sign-in, browser profiles and role routing. |
 | [`docs/manager/`](docs/manager/) · [`city_server.py`](city_server.py) | City workspace, local permissions, project storage and document import. |
 | [`docs/app/knowledge_base/`](docs/app/knowledge_base/) | Read-only sample database, category rules and wording checks. |

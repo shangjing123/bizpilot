@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f9faf7">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="商拓副驾 2.0，销售和城市经理人共用登录入口。用成都的 24 家仿真门店体验拜访、商圈规划、目标拆分和团队复盘。">
-<title>商拓副驾 · BizPilot 2.0｜销售与城市经营工作台</title>
+<meta name="description" content="商拓副驾 2.1，销售和城市经理人共用登录入口。用成都的 24 家仿真门店体验拜访、商圈规划、目标拆分和团队复盘。">
+<title>商拓副驾 · BizPilot 2.1｜销售与城市经营工作台</title>
 <link rel="icon" href="./app/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/home.css">
 <script src="./assets/home.js" defer></script>
@@ -29,9 +29,9 @@
 <main class="wrap">
 <section class="hero">
  <div class="intro">
-  <p class="eyeline">商拓副驾 2.0　/　销售与城市经营</p>
+  <p class="eyeline">商拓副驾 2.1　/　销售与城市经营</p>
   <h1>从一家店<span>，</span><br>到一座城<span>。</span></h1>
-  <p class="lead">销售看门店、排拜访，城市经理人划商圈、拆目标、跟进团队进度。登录同一个入口，按账号角色进入工作台。</p>
+  <p class="lead">经理把商圈目标拆到个人，销售在手机上接到任务、填写反馈。登录同一个云端账号，换台设备也能接着工作。</p>
   <div class="actions"><a class="button primary" href="./login/"><svg><use href="#panel"/></svg>登录工作台</a><a class="button" href="#city"><svg><use href="#chart"/></svg>了解新版</a></div>
   <p class="small">登录页可免注册体验两个角色，基础功能无需 API Key。</p>
  </div>
@@ -49,7 +49,7 @@
  </div>
 </section>
 <section id="city" class="part">
- <div class="row heading"><h2>城市经理人 · 2.0 新增</h2><a class="link" href="./login/">前往统一入口</a></div>
+ <div class="row heading"><h2>城市经理人 · 团队协作</h2><a class="link" href="./login/">前往统一入口</a></div>
  <div class="tools">
   <a href="./login/"><svg><use href="#panel"/></svg><h3>认领区域项目</h3><p>粘贴项目通知，提取期限、新签家数、动销家数和核销金额，逐组确认目标。</p><span>项目中心</span></a>
   <a href="./login/"><svg><use href="#store"/></svg><h3>划分核心商圈</h3><p>在成都的 17 个示意商圈中，查看门店、待开发线索与各组负责的片区。</p><span>商圈地图</span></a>
@@ -74,7 +74,8 @@ python3 bizpilot.py serve</pre></div>
 </section>
 <section id="faq" class="part questions">
  <h2>常见问题</h2>
- <div><details open><summary>登录后如何进入对应角色？</summary><p>在<a class="link" href="./login/">统一入口</a>注册时选择一线销售或城市经理人，之后用账号和密码登录即可。切换账号时先在左侧工作台退出。网页账号和进度只保存在当前浏览器，清除网站数据后无法恢复。团队邀请和成员反馈请用本机服务版。</p></details>
+ <div><details open><summary>登录后如何进入对应角色？</summary><p>在<a class="link" href="./login/">统一入口</a>注册时选择一线销售或城市经理人，之后用账号和密码登录即可。切换账号时先在左侧工作台退出。云端账号可跨设备使用。旧版浏览器账号和体验区继续留在原设备。</p></details>
+ <details><summary>经理怎么把任务派给销售？</summary><p>经理点击「邀请成员」，选择姓名并生成一次性邀请码。销售注册时选「凭邀请码加入团队」，或用已有云端销售账号从侧栏加入。经理分配任务后，销售打开「我的任务」提交反馈，经理在「工作进度」查看更新。免注册体验不参与云端协作。</p></details>
  <details><summary>不用 API Key 可以做什么？</summary><p>查询 24 家仿真门店、做进店卡、生成跟进草稿、模拟对话和测算 KPI 都可以直接使用。<a href="./app/?view=lookup" class="link">试问 M014 的两周核销情况</a></p></details>
  <details><summary>如何使用自己的模型？</summary><p>点工作台输入框下方的「API Key」，选择服务商和次数上限。网页只在当前标签页内存中使用密钥。点击「用我的 API 提问」时才向你选择的服务商发送请求，费用由该账号承担。刷新后需要重新填写。</p></details>
  <details><summary>能连接真实客户或办公系统吗？</summary><p>这个公开版本使用仿真快照，不连接个人办公系统，也不会把拜访草稿写回门店库。请勿输入真实客户资料。</p></details></div>

@@ -12,7 +12,7 @@ function browser(localStorage=storage(),sessionStorage=storage(),root=base,fetch
  const location={href:root+'login/',replace(url){this.href=url}}
  const events={}
  const access=vm.runInNewContext(source+'\nAccess',{
-  location,localStorage,sessionStorage,URL,TextEncoder,TextDecoder,atob,btoa,crypto:require('node:crypto').webcrypto,
+  location,localStorage,sessionStorage,URL,AbortController,setTimeout,clearTimeout,TextEncoder,TextDecoder,atob,btoa,crypto:require('node:crypto').webcrypto,
   navigator:{},document:{currentScript:{src:root+'access.js'}},window:{addEventListener:(name,fn)=>events[name]=fn},fetch
  })
  return {access,location,events,localStorage,sessionStorage}
@@ -105,4 +105,43 @@ test('Restoring a page from browser history revalidates the session',()=>{
  assert.equal(reloaded,0)
  events.pageshow({persisted:true})
  assert.equal(reloaded,1)
+})
+test('Hosted sign-in connects only after an explicit cloud action. The tab stores a session, not the form.',async()=>{
+ const root='https://shangjing123.github.io/bizpilot/', requests=[]
+ const {access,sessionStorage,localStorage,location}=browser(storage(),storage(),root,async(url,options)=>{
+  assert.equal(options.credentials,'omit')
+  assert.equal(options.redirect,'error')
+  assert.equal(new URL(url).pathname,'/bizpilot-team')
+  const body=JSON.parse(options.body)
+  requests.push(body.action)
+  if(body.action==='login')return Response.json({token:'test-session',role:'sales',name:'rep'})
+  assert.equal(body.token,'test-session')
+  if(body.action==='logout')return Response.json({ok:true})
+  return Response.json({role:'sales',name:'rep',rev:1})
+ })
+ assert.equal((await access.api('session')).role,'guest')
+ access.preview('manager')
+ assert.equal((await access.api('session')).demo,true)
+ await access.logout()
+ assert.deepEqual(requests,[])
+ const rep=await access.api('login',{name:'rep',password:'sample-private-password'})
+ assert.equal(rep.cloud,true)
+ assert.equal(rep.token,undefined)
+ assert.equal(localStorage.items.size,0)
+ assert.equal([...sessionStorage.items.values()].join().includes('sample-private-password'),false)
+ access.redirect(rep)
+ assert.equal(location.href,root+'app/')
+ assert.equal((await access.enter('app')).name,'rep')
+ await access.logout()
+ assert.equal(sessionStorage.items.size,0)
+ assert.deepEqual(requests,['login','session','logout'])
+})
+test('A hosted page can still unlock a legacy browser profile without sending credentials',async()=>{
+ const disk=storage()
+ await browser(disk).access.api('register',sample)
+ const {access}=browser(disk,storage(),'https://shangjing123.github.io/bizpilot/')
+ const old=await access.api('legacy',sample)
+ assert.equal(old.role,'sales')
+ assert.ok(!old.cloud)
+ assert.equal((await access.api('session')).name,sample.name)
 })

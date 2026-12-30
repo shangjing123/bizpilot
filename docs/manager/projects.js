@@ -105,10 +105,11 @@ screens.team=(group='0',mode='goals')=>{
  const cols=members.map((m,i)=>{
    const open=C.pending(state,m.id).length
    const data=(inputMode?p.actual:p.members)[m.id]
-   return tr([btn('person:'+m.id,esc(m.name),'text-btn')+'<small>'+esc(m.role)+'</small>',
+   return tr([btn('person:'+m.id,esc(m.name),'text-btn')+'<small>'+esc(m.role)+(account.cloud?(account.bindings[m.id]?' · 已加入':' · 待邀请'):'')+'</small>',
     chip(open+' / '+m.cap,open>=m.cap),...(editing?fieldsFor('quota'+i+'-',data,m.name):data.map(fmt)),btn('memberTasks:'+m.id,'查看','text-btn')])
  }).join('')
  scoped('团队分工',teamTabs(g,'team:')+
+   (account.cloud?hint('点击成员姓名生成邀请码。销售在统一登录页选择「凭邀请码加入团队」，已有云端账号可在侧栏点「加入团队」。'):'')+
    titleRow(team.area,chip(p.confirmed[g]?'已认领':'待组长认领',!p.confirmed[g]))+
    note('本组目标　'+C.vector(p.splits[g]))+
    tabs([['team:'+g,'个人目标'],['team:'+g+':actual','实际完成']],'team:'+g+(inputMode?':actual':''))+
@@ -130,12 +131,26 @@ screens.person=id=>{
   note('所在小组　'+state.teams[m.g].name+'。本项目目标　'+C.vector(project().members[id]))+
   hint('姓名与基础分工在本工作区共用。职责调整不会改写已经确认的目标。')+
   flex(main('savePerson:'+id,'保存成员'),soft('memberTasks:'+id,'查看任务'),soft('coach:'+id,'带教建议'))+
-  (demo||!localHost?hint('使用本机服务版，登录城市经理人账号后可签发团队邀请码。'):box('<h3>绑定'+(m.lead?'组长':'销售')+'账号</h3>'+hint('仅本机使用，单次有效，24 小时后过期。新邀请码会替换上一次签发的未用码。')+soft('invite:'+id,'生成邀请码')+'<p class="plain" id="issued"></p>')))
+  (demo||(!localHost&&!account.cloud)?hint('注册云端经理账号后，可邀请成员跨设备协作。'):
+    account.bindings?.[id]?note('已绑定云端账号　'+account.bindings[id]+'。分配给此席位的任务将同步给该账号。'):
+    box('<h3>邀请'+(m.lead?'组长':'销售')+'加入团队</h3>'+hint((account.cloud?'可跨设备使用。':'仅本机使用。')+'单次有效，24 小时后过期。新码会替换上次未用的码。请只发给对应成员。')+soft('invite:'+id,'生成邀请码')+'<div id="issued" role="status"></div>')))
 }
 actions.invite=async id=>{
  const res=await api('invite',{member:id})
- $('#issued').textContent='邀请码　'+res.code
+ const area=$('#issued')
+ if(!area)return
+ area.innerHTML='<p class="plain invite-code">'+esc(res.code)+'</p>'+flex(soft('copyCode','复制邀请码'),soft('copyLink','复制邀请说明'))+
+  hint('成员加入后，这里会显示绑定的账号。')
+ area.dataset.code=res.code
 }
+async function copyInvite(withSteps){
+ const code=$('#issued').dataset.code
+ const link=new URL('../login/',location.href).href
+ const text=withSteps?'请打开 '+link+' 注册账号，工作角色选择「凭邀请码加入团队」。'+(account.cloud?'已有云端销售账号可在左侧点「加入团队」。':'')+'邀请码 '+code+' ，24 小时内仅可使用一次，请勿转发。':code
+ try{await navigator.clipboard.writeText(text);showNotice('已复制')}catch{showNotice('请选中邀请码手动复制')}
+}
+actions.copyCode=()=>copyInvite(false)
+actions.copyLink=()=>copyInvite(true)
 actions.savePerson=id=>save('成员分工已更新',s=>{
  const m=s.people.find(x=>x.id===id)
  if(!val('member')||!number('capacity'))throw Error('请填写姓名与任务容量。')
@@ -144,7 +159,7 @@ actions.savePerson=id=>save('成员分工已更新',s=>{
 },'team:'+person(id).g)
 function taskList(tasks){
  return tasks.length?list([...tasks].sort((a,b)=>(a.status==='已完成')-(b.status==='已完成')||a.day.localeCompare(b.day))
-   .map(t=>line('task:'+t.id,t.title,person(t.who).name+' · '+(t.status==='已完成'?t.day:dayLabel(t.day))+' · '+(shop(t.shop)?.name||'组内工作'),chip(t.status,t.status==='待协调'||(t.status!=='已完成'&&t.day<C.today()))))):empty('这个视图没有待处理的工作。')
+   .map(t=>line('task:'+t.id,t.title,person(t.who).name+' · '+(t.status==='已完成'?t.day:dayLabel(t.day))+' · '+(shop(t.shop)?.name||'组内工作')+(t.feedback?' · '+t.feedback.slice(0,60):''),chip(t.status,t.status==='待协调'||(t.status!=='已完成'&&t.day<C.today()))))):empty('这个视图没有待处理的工作。')
 }
 screens.memberTasks=id=>modal(person(id).name+'的工作',taskList(state.tasks.filter(t=>t.who===id))+flex(main('task:new:'+id,'安排任务'),soft('coach:'+id,'陪访与带教')),-1,'跨项目 · '+person(id).role)
 screens.tasks=(filter='all')=>{
@@ -155,7 +170,7 @@ screens.tasks=(filter='all')=>{
 }
 screens.task=(id,who,shopId)=>{
  if(id==='new'&&project().closed)throw Error('请切换到进行中的项目，或重新开启项目。')
- const t=id==='new'?{who:who||'u00',shop:shopId||'',day:C.today(),status:'待处理',title:'',feedback:'',project:state.active}:state.tasks.find(t=>t.id===id)
+ const t=id==='new'?{who:who||Object.keys(account.bindings||{})[0]||'u00',shop:shopId||'',day:C.today(),status:'待处理',title:'',feedback:'',project:state.active}:state.tasks.find(t=>t.id===id)
  const scope=state.projects.find(p=>p.id===t.project)
  const subset=shopsList.filter(([mid])=>!mid||C.eligible(scope,shop(mid)))
  if(t.shop&&!C.eligible(scope,shop(t.shop)))throw Error('门店不在本项目行业范围内，请先切换项目。')
@@ -164,7 +179,11 @@ screens.task=(id,who,shopId)=>{
   field('关联门店',select('merchant',subset,t.shop))+
   field('进度',statusSelect(t.status))+field('进展和需要协助的事项',textArea('result',t.feedback))+
   '<div id="conflicts" role="status"></div>'+flex(main('saveTask:'+id,'确认保存'),soft('close','取消')),-1,state.projects.find(p=>p.id===t.project)?.name)
- const update=()=>{$('#conflicts').textContent=C.conflicts(state,{...t,who:val('owner'),status:val('status'),shop:val('merchant'),day:val('due')}).join(' ')}
+ const update=()=>{
+  const owner=val('owner'),notes=C.conflicts(state,{...t,who:owner,status:val('status'),shop:val('merchant'),day:val('due')})
+  if(account.cloud)notes.unshift(account.bindings[owner]?'保存后同步给账号 '+account.bindings[owner]+'。':'该席位尚未绑定账号。请在「团队分工」邀请成员，加入后即可看到任务。')
+  $('#conflicts').textContent=notes.join(' ')
+ }
  $$('.content select,#due').forEach(el=>el.onchange=update);update()
 }
 actions.saveTask=id=>save('任务已保存到工作区',s=>{

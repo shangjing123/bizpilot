@@ -206,3 +206,10 @@ dialog::backdrop{background:#24221c26;backdrop-filter:blur(4px)}
  .district-box .ask-actions:has(.cloud){margin-left:auto}
  .di-controls i{margin:0}
 }
+
+.team-strip{display:flex;flex-wrap:wrap;gap:8px}
+.team-strip,.district-stage>.team-link{align-self:flex-start;position:relative;z-index:2;margin:-10px 0 -6px 3px}
+.team-link{display:inline-flex;align-items:center;justify-content:center;padding:7px 13px;color:#395944;background:#f2f5f1;border:1px solid #d9e1d7;border-radius:9px;font-size:14px;line-height:1.45;text-decoration:none}
+.team-link:hover{background:#e9efe7;border-color:#a8b5a6}
+#join-error:not(:empty){color:#954923}
+@media(max-width:420px){.team-strip{gap:5px}.team-link{font-size:13px;padding:7px 10px}}

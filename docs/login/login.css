@@ -49,3 +49,5 @@ input:focus,select:focus{border-color:#708976}
  .headline,.city,small{display:none}
 }
 @media(max-width:380px){.trial svg{display:none}.trial button{font-size:13px}}
+#legacy{display:block;margin:6px auto 14px;color:#3e604b;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+#legacy[hidden]{display:none}
