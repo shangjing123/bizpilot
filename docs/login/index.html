@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f3f0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>登录 · 商拓副驾</title>
+<link rel="icon" type="image/svg+xml" href="../app/logo.svg">
+<link rel="stylesheet" href="login.css">
+<script src="../access.js" defer></script>
+<script src="login.js" defer></script>
+</head>
+<body>
+<main>
+ <section class="cover">
+  <a class="brand" href="../"><img src="../app/logo.svg" width="35" height="35" alt="">商拓副驾 <span>BizPilot</span></a>
+  <div class="headline"><p>本地生活工作台　 /　 2.0</p><h1>从一家店，<br>到一座城。</h1></div>
+  <svg class="city" viewBox="0 0 400 285" aria-hidden="true">
+   <g fill="#496954" fill-opacity=".075" stroke="#52755c" stroke-opacity=".34">
+    <circle cx="111" cy="184" r="65"/><circle cx="304" cy="71" r="48"/>
+   </g>
+   <path d="M111 184L175 157L165 132L260 93L266 106L304 90V71" fill="none" stroke="#54745d" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 5"/>
+   <g stroke="white" stroke-width="3" fill="#345a44"><circle cx="111" cy="184" r="7"/><circle cx="304" cy="71" r="7"/></g>
+   <g fill="#fff"><rect x="65" y="135" width="92" height="32" rx="7"/><rect x="265" y="22" width="78" height="32" rx="7"/></g>
+   <g fill="#36483b" font-size="13" text-anchor="middle"><text x="111" y="156">春熙路商圈</text><text x="304" y="43">九眼桥</text></g>
+  </svg>
+  <small>成都　/　商圈示意</small>
+ </section>
+ <section class="panel">
+  <h2 id="heading">登录工作台</h2>
+  <p id="subtitle">登录后，自动进入你的角色工作台。</p>
+  <form id="sign" method="post">
+   <label>账号<input id="user" required autocomplete="username" minlength="2" maxlength="32" placeholder="输入账号"></label>
+   <label>密码<input id="pwd" type="password" required autocomplete="current-password" minlength="8" maxlength="128" placeholder="至少 8 个字符"></label>
+   <label id="pick" hidden>工作角色<select id="role">
+    <option value="sales">一线销售</option><option value="manager">城市经理人</option>
+   </select></label>
+   <label id="join" hidden>团队邀请码<input id="invite" maxlength="64" autocomplete="off" placeholder="填写经理发给你的邀请码"></label>
+   <p id="error" role="alert"></p>
+   <button class="primary" id="submit" disabled>登录</button>
+  </form>
+  <p class="switch"><span id="prompt">还没有账号？</span><button type="button" id="mode">注册账号</button></p>
+  <div class="separator">免注册体验</div>
+  <div class="trial">
+    <button type="button" data-demo="sales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v9h16v-9M2 9l2-6h16l2 6Q22 15 17 11Q15 15 12 11Q9 15 7 11Q2 15 2 9ZM9 21v-5h6v5"/></svg>体验销售副驾</button>
+    <button type="button" data-demo="manager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M4 21V8l7-3v16M11 11l9-4v14M7 11v1m0 3v1m8-3v1m0 3v1"/></svg>体验城市经理人</button>
+  </div>
+  <p id="scope">仅供仿真演练，请勿使用工作密码或真实客户资料。</p>
+  <noscript>请启用 JavaScript 后再登录。</noscript>
+ </section>
+</main>
+</body>
+</html>

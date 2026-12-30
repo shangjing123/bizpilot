@@ -61,7 +61,7 @@ async function boot(){
    field.oninput();field.focus()
  }
 }
-let desk
+let desk,signed
 function home(){
  const row=(a,i,title,tag='')=>btn(a,ic(i,18)+title+(tag?'<span class="di-count">'+esc(tag)+'</span>':''),'di-row')
  const style=document.createElement('style');style.textContent=District.style;document.head.append(style)
@@ -69,7 +69,9 @@ function home(){
  <div class="district-edge" aria-hidden="true"></div>
  <nav id="desk" class="district-drawer" aria-label="工作台导航">
    ${btn('home','<img src="logo.svg?v=8" alt="">商拓副驾'+District.toggleIcon,'di-brand','收起工作台')}
-   <div class="di-group"><a href="../" class="di-row">${ic('home',18)}产品介绍</a>${row('new','plus','新对话')}${row('history','history','最近任务')}</div>
+   <div class="di-group"><span class="di-title">${signed.role==='lead'?'小组组长':'一线销售'} · ${signed.demo?'体验账号':esc(signed.name)}</span>
+   ${signed.state?.person?' <a class="di-row" href="../manager/?work=mine">'+ic('people',18)+(signed.role==='lead'?'本组任务':'我的任务')+'</a>':''}
+   <a href="../" class="di-row">${ic('home',18)}产品介绍</a>${row('new','plus','新对话')}${row('history','history','最近任务')}${row('logout','ext','退出登录')}</div>
    <div class="di-group"><span class="di-title">商拓助手</span>
      ${modes.map(([a,t,phase],i)=>row(a,['storefront','notes','secure','radar'][i],t,phase)).join('')}
      ${row('play','chat','老板陪练')}${row('plan','spark','明日联合方案')}
@@ -234,6 +236,7 @@ function go(route){
  if(route!=='choices'&&$('.di-menu')){$('.di-menu').hidden=true;$('.di-mode').setAttribute('aria-expanded','false')}
  const [a,id]=route.split(':')
  switch(a){
+ case 'logout':return Access.logout().catch(e=>showNotice(e.message))
  case 'new':desk.reset();customerAPI.action('forget-last');$('#ask').value='';$('#ask').oninput();$('#ask').focus();return
  case 'home':case 'local':dlg.close();$('#ask').focus();return
  case 'close':dlg.close();break
@@ -265,4 +268,13 @@ document.addEventListener('keydown',e=>{if(e.target.id==='ask'&&e.key==='Enter'&
 dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}})
 dlg.addEventListener('close',()=>{if($('#toast')?.parentElement===dlg)document.body.append($('#toast'));dlg.replaceChildren();turns=[]})
 window.addEventListener('hashchange',()=>location.reload())
-boot()
+document.addEventListener('visibilitychange',async()=>{
+ if(document.hidden||!signed||signed.demo||!Access.local)return
+ try{
+  const fresh=await Access.api('session')
+  if(fresh.name!==signed.name||fresh.role!==signed.role)location.reload()
+ }catch(e){showNotice(e.message)}
+})
+Access.enter('app').then(person=>{
+ if(person){signed=person;return boot()}
+}).catch(Access.failure)

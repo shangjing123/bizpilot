@@ -1,0 +1,51 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#232722;background:#f1f1ee}
+body,p,h1,h2{margin:0}
+body{min-height:100svh;display:grid;place-items:center;padding:32px}
+main{width:min(946px,100%);background:white;border:1px solid #dadbd6;box-shadow:0 10px 36px #202d2410,0 1px 3px #202d240a;border-radius:22px;padding:8px;display:grid;grid-template-columns:.95fr 1.05fr}
+.cover{position:relative;overflow:hidden;isolation:isolate;min-height:590px;padding:34px 8%;display:flex;flex-direction:column;border-radius:15px;background:#ecf0ea}
+.cover:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#f0f2ed 5%,#eff2ebe6 31%,#eef1eb05 74%,#e2e9e0b3),url(../assets/streets.svg) center bottom/cover}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;color:inherit;font-weight:610;text-decoration:none;width:fit-content}
+.brand span{font-size:15px;color:#6c746b;font-weight:480}
+.headline{margin:clamp(52px,7vh,84px) 0 0 3%}
+.headline p,small{color:#58685d;font-size:13px;letter-spacing:.08em}
+h1{line-height:1.33;font-weight:560;letter-spacing:.016em;font-size:clamp(38px,4.2vw,50px);margin-top:14px}
+.city{display:block;position:absolute;bottom:23px;width:96%;left:2%;z-index:-1}
+small{margin-top:auto;font-size:11px}
+.panel{align-self:center;margin:auto;width:min(345px,82%);padding:40px 0}
+h2{font-size:27px;font-weight:600;letter-spacing:-.03em}
+.panel p{color:#696f68;font-size:14px}
+#subtitle{margin-top:6px}
+form{margin-top:26px}
+label{display:block;margin-bottom:14px;font-size:14px;font-weight:520}
+input,select,button{font:inherit;color:inherit}
+input,select,.trial button,.primary{width:100%;display:block;border:1px solid #d9dad6;border-radius:9px;padding:0 13px;height:45px;background:#fff;transition:background .18s,border-color .18s}
+input,select{font-size:16px;font-weight:400;margin-top:6px}
+input::placeholder{font-size:14px;color:#858984}
+button{border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+button:disabled{opacity:.62;cursor:wait}
+:focus-visible{outline:3px solid #7a978265;outline-offset:2px}
+input:focus,select:focus{border-color:#708976}
+.primary{margin-top:23px;color:white;background:#252824;font-size:15px;border-color:#252824}
+.primary:hover{background:#3a483d}
+#error:not(:empty){color:#934827;margin:10px 0}
+.switch{text-align:center;margin:15px 0 24px}
+.switch button{color:#375b43;padding-left:4px;font-weight:590}
+.switch button:hover{text-decoration:underline}
+.separator{display:flex;align-items:center;gap:14px;font-size:12px;color:#71766f}
+.separator:before,.separator:after{content:"";height:1px;background:#e4e5e1;flex:1}
+.trial{display:flex;gap:10px;margin:16px 0}
+.trial button{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 3px;font-size:14px;white-space:nowrap}
+.trial button:hover{background:#f1f5ee;border-color:#abb5a7}
+.trial svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#scope{font-size:12px;line-height:1.7}
+@media(max-width:800px){
+ body{padding:14px}
+ main{display:block;width:min(458px,100%);border-radius:16px}
+ .cover{min-height:0;padding:18px 6%;border-radius:10px}
+ .cover:before{background:linear-gradient(90deg,#eff2ed 34%,transparent),url(../assets/streets.svg) center/cover}
+ .panel{width:90%;padding:26px 0 20px}
+ .headline,.city,small{display:none}
+}
+@media(max-width:380px){.trial svg{display:none}.trial button{font-size:13px}}

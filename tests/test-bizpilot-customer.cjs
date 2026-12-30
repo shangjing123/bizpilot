@@ -58,3 +58,15 @@ test('Simultaneous send is ignored and cancel stops a request with no auto-retry
  await t.send(profile);const active=t.send(q);await t.send(q);await t.send({type:'cancel'});await active
  assert.equal(t.calls.length,1);assert.equal(t.out.at(-1).type,'error')
 })
+
+test('City workbench config is local, explicit questions use the manager prompt and only attached context',async()=>{
+ const t=boot()
+ await t.send(profile)
+ assert.equal(t.calls.length,0)
+ await t.send({type:'ask',city:true,question:'本周怎么分工？',context:'目标 30 家'})
+ assert.equal(t.calls.length,1)
+ const payload=JSON.parse(t.calls[0].init.body)
+ assert.match(payload.messages[0].content,/城市经理人/)
+ assert.match(payload.messages[1].content,/目标 30 家/)
+ assert.equal(payload.max_tokens,640)
+})

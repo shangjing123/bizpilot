@@ -83,9 +83,11 @@ def report_for(task):
 
 
 def serve(port):
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(WEB))
+    from city_server import CityHandler, prepare
+    handler = functools.partial(CityHandler, directory=str(WEB))
     with http.server.ThreadingHTTPServer(('127.0.0.1', port), handler) as server:
-        print(f'BizPilot  http://127.0.0.1:{server.server_port}/app/', flush=True)
+        server.workspace = prepare()
+        print(f'BizPilot  http://127.0.0.1:{server.server_port}/login/', flush=True)
         server.serve_forever()
 
 

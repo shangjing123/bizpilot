@@ -109,7 +109,7 @@ const District = (() => {
       if(!meter.hidden){
         meter.replaceChildren()
         meter.setAttribute('role','img')
-        meter.setAttribute('aria-label','动销目标完成 '+page.active+' / '+page.target)
+        meter.setAttribute('aria-label',page.meterLabel||'动销目标完成 '+page.active+' / '+page.target)
         for(let n=0;n<page.target;n++){
           const tick=document.createElement('i')
           if(n<page.active)tick.className='br-full'
@@ -119,10 +119,11 @@ const District = (() => {
       Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-current',String(j===index)))
     }
     const update=data=>{
-      const id=current()?.id, before=list.map(x=>x.label).join('|')
-      list=pages(data)
+      const id=current()?.key||current()?.id, before=list.map(x=>x.label).join('|')
+      list=data?.slides||pages(data)
       const month=String(data?.month||'').match(/-(\d{2})$/)
-      find('.br-period').textContent=(month?Number(month[1])+' 月':'')+'仿真简报'
+      nav.setAttribute('aria-label',data?.slides?'切换城市简报':'切换销售简报')
+      find('.br-period').textContent=data?.period||(month?Number(month[1])+' 月':'')+'仿真简报'
       if(before!==list.map(x=>x.label).join('|')){
         nav.hidden=list.length<2
         nav.replaceChildren(...list.map(p=>{
@@ -131,7 +132,7 @@ const District = (() => {
           return b
         }))
       }
-      choose(Math.max(0,list.findIndex(x=>x.id===id)))
+      choose(Math.max(0,list.findIndex(x=>(x.key||x.id)===id)))
     }
     on(nav,'click',e=>{
       const i=Array.from(nav.children).indexOf(e.target.closest('button'))

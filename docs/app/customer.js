@@ -1,6 +1,7 @@
 'use strict'
 // The credential lives in a disposable browser worker, never in a URL or persistent storage.
 const customerAPI=(()=>{
+ const city=document.body.dataset.workspace==='city'
  let worker=null,profile=null,sequence=0,previous=null,busy=false,setupTimer
  const apiIcon=()=>'<span class="connection-mark" aria-hidden="true">'+ic('plug',23)+'</span>'
  function draw(){
@@ -15,7 +16,7 @@ const customerAPI=(()=>{
   $('#api-actions').innerHTML=ready?btn('cloud','用我的 API 提问','mainbtn cloud'):''
   $('.api-entry').textContent=ready?'管理 API':'API Key'
   if(ready)$('#api-actions button').disabled=busy||!profile.remaining
-  $('#ask').placeholder=ready?'输入商拓问题，可选择本地发送或使用自己的 API':'输入店名或编号，查经营数据、准备话术，或记录拜访进展'
+  $('#ask').placeholder=city?'输入经营问题，或把上级的项目通知拖到这里…':ready?'输入商拓问题，可选择本地发送或使用自己的 API':'输入店名或编号，查经营数据、准备话术，或记录拜访进展'
  }
  function reset(){
   clearTimeout(setupTimer)
@@ -51,6 +52,10 @@ const customerAPI=(()=>{
     <p id="setup-message" role="alert"></p>
     <div class="flex"><button type="button" id="connect-customer" class="mainbtn">仅本页启用</button>${btn('close','保持本地模式','soft')}</div>
    </div>`,-1,'选填 · 不填写也能使用全部本地工具')
+  if(city){
+   $('#customer-context').checked=false
+   $('.ai-check').lastChild.textContent='附带当前项目的汇总指标和仿真商圈概览，不含成员姓名、反馈或文档原文'
+  }
   const provider=$('#customer-provider'),address=$('#customer-address'),model=$('#customer-model'),key=$('#customer-key'),info=$('#setup-message'),save=$('#connect-customer')
   const show=()=>{
    key.value='';info.textContent=''
@@ -70,7 +75,7 @@ const customerAPI=(()=>{
    save.disabled=true;info.textContent='正在本页配置…'
    const limit=Number($('#customer-limit').value),attach=$('#customer-context').checked
    try{
-    const w=new Worker('customer-api.js?v=7')
+    const w=new Worker(city?'../app/customer-api.js?v=10':'customer-api.js?v=10')
     worker=w
     setupTimer=setTimeout(()=>{if(worker===w&&!profile)failure('组件加载超时，请检查网络。')},18000)
     w.onmessage=({data:v})=>{
@@ -99,6 +104,7 @@ const customerAPI=(()=>{
  }
  async function evidence(q){
   if(!profile.attach)return ''
+  if(city)return cityContext(q)
   const route=dispatch(q)
   if(route?.text)return route.text
   const ops={bizpilot_radar:'radar',bizpilot_plan:'plan',bizpilot_battlecard:'card',bizpilot_visit:'visit',bizpilot_compliance:'compliance',yunfan_merchant_search:'search'}
@@ -153,7 +159,7 @@ const customerAPI=(()=>{
   if(/年假|报销|考勤|提交审批|工号|请假|群发|发给外部/.test(q)){msg.textContent='演示版仅限商拓演练，不能处理办公或外发任务。';return}
   const id=++sequence
   busy=true;draw()
-  modal('商拓对话',`<div class="api-caption">${esc(profile.host)} · ${esc(profile.model)}</div><p id="api-question">${esc(q)}</p>
+  modal(city?'经营分析':'商拓对话',`<div class="api-caption">${esc(profile.host)} · ${esc(profile.model)}</div><p id="api-question">${esc(q)}</p>
    <div id="api-response" role="status">正在准备问题…</div><div id="api-count" class="meta"></div>
    <div id="api-finish" class="flex">${btn('close','停止并关闭','mini')}</div>`,-1,'使用自己的 API，费用由所选服务商收取')
   let context
@@ -163,7 +169,7 @@ const customerAPI=(()=>{
   }
   if(id!==sequence||!dlg.open||!$('#api-response'))return
   $('#api-response').textContent='正在等待模型回答…'
-  worker.postMessage({type:'ask',question:q,context,last:previous})
+  worker.postMessage({type:'ask',question:q,context,last:previous,city})
  }
  function action(a){
   switch(a){

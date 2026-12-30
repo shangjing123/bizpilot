@@ -5,7 +5,7 @@
 <h1 align="center">BizPilot · 商拓副驾</h1>
 
 <p align="center">
-  A local-first workspace for field sales teams working with neighborhood businesses.<br>Plan store visits, draft follow-ups, rehearse a pitch and track progress against monthly targets.
+  A local-first workspace for field sales and city managers.<br>Plan store visits, assign territories and track progress from individual tasks to city targets.
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://shangjing123.github.io/bizpilot/app/"><strong>Live interactive demo</strong></a>
+  <a href="https://shangjing123.github.io/bizpilot/login/"><strong>Sign in or try the demo</strong></a>
   ·
   <a href="#five-minute-installation"><strong>Five-minute installation</strong></a>
   ·
@@ -32,13 +32,35 @@
 > [!IMPORTANT]
 > **Optional AI requests use your own provider account.** Only enter a key in [API Key settings](https://shangjing123.github.io/bizpilot/app/?view=connection). Selecting **用我的 API 提问** sends your question, limited conversation context and any selected sample facts directly to the chosen provider. Charges may apply. Use fictional examples and a low-limit test key.
 
+## Release history
+
+**2.0 · City Manager and shared sign-in**　[Sign in](https://shangjing123.github.io/bizpilot/login/) · [City Manager guide in Chinese](城市经理人使用说明.md)
+
+Choose **一线销售** (field sales) or **城市经理人** (city manager) at registration. Subsequent sign-ins open the workspace for that account automatically. Both roles have guest previews. Sign out from the left drawer to switch accounts.
+
+| New capability | City Manager workflow |
+| --- | --- |
+| Regional projects | Paste or import a brief, review deadlines and allocate acquisition, active-store and redeemed GMV targets to four groups using past performance, capacity and leads. |
+| Territories | Assign ownership of 17 illustrative commercial districts in Chengdu. Prioritize areas by project category and review 24 simulated stores. |
+| Merchant calendar | Track anniversaries, renewals and seasonal events. Repeat annually, schedule preparation tasks and export a calendar. Reminders refresh on opening or returning to the workspace. |
+| Team planning | Split targets across 20 seats by specialty and workload. Reconcile totals, record actual results, project month-end gaps and prepare meeting notes and reviews. |
+
+Try asking “锦江一组的核心商圈在哪，未来两个月要回访哪些商家，组员怎么分工？” in the manager workspace. The map, projects, teams and results are simulations.
+
+**1.0 · Field sales** retains visit cards, follow-up drafts, eligibility checks, role-play, KPI radar and next-day planning. Both workspaces share the drawer, briefing and chat layout.
+
+### Accounts and storage
+
+- **GitHub Pages** stores encrypted profiles in the current browser. Profiles do not sync across devices. Clearing site data removes them. Lost passwords cannot be recovered. Guest previews use separate sample storage. Use fictional data and a dedicated test password.
+- **Local Python server** stores accounts and projects in SQLite on this machine. Managers can issue single-use invitations valid for 24 hours. Choose **凭邀请码加入团队** at registration to inherit the invited seat’s permissions. Group leads claim group goals and sales members update their own tasks from the sales drawer. Existing local manager accounts still work.
+
 ## What is BizPilot?
 
 A shop has one paid order and no redemptions. Should the rep suggest a new promotion? Open the M008 visit card to see the existing order, ask about available booking slots and plan a follow-up before proposing more traffic.
 
 BizPilot uses Python and SQLite for calculations and rule checks. The browser runs the same handlers in a Pyodide worker. An optional language model can help rephrase an opening line or examine a sales objection. The public workspace has no shared model account, CRM connection or write-back service.
 
-## Five components
+## Five field sales components
 
 | Component | Everyday use | Tools |
 | --- | --- | --- |
@@ -54,6 +76,8 @@ The first four components share the [SQLite schema](docs/app/merchant_data/schem
 
 | Capability | Online demo | Local installation |
 | --- | --- | --- |
+| Shared sign-in | Browser profiles | Local accounts and invitations |
+| Manager project import | Paste, TXT, Markdown, CSV | Also DOCX, XLSX and text PDFs on Mac |
 | Store cards, drafts, practice and KPI views | Browser | Browser |
 | Data | Public simulation | Same snapshot by default |
 | Explore data without a model | Yes | Yes |
@@ -81,7 +105,7 @@ python3 bizpilot.py serve
 
 ### Open the BizPilot GUI
 
-Visit [the local workspace](http://127.0.0.1:8765/app/) in a browser. Keep the terminal open. The server binds to loopback and serves only `docs/`. Press `Ctrl+C` to stop it.
+Visit [the local workspace](http://127.0.0.1:8765/login/) in a browser. Keep the terminal open. The server binds to loopback and serves only `docs/`. Press `Ctrl+C` to stop it.
 
 Select **API Key** beside the message field to configure AIHubMix, DeepSeek or a compatible HTTPS Chat Completions endpoint. A browser provider must allow cross-origin requests. The page defaults to three attempts per setup, caps output at 640 tokens per request and does not retry failed requests. Disconnect or reload to clear the in-memory key.
 
@@ -166,6 +190,8 @@ Example request
 
 | Location | Contents |
 | --- | --- |
+| [`docs/login/`](docs/login/) · [`docs/access.js`](docs/access.js) | Shared sign-in, browser profiles and role routing. |
+| [`docs/manager/`](docs/manager/) · [`city_server.py`](city_server.py) | City workspace, local permissions, project storage and document import. |
 | [`docs/app/knowledge_base/`](docs/app/knowledge_base/) | Read-only sample database, category rules and wording checks. |
 | [`docs/app/overview.json`](docs/app/overview.json) | Sample period, store summaries and inventory checks. |
 | [`docs/app/merchant_data/`](docs/app/merchant_data/) | Agent handlers, retrieval, routing and data schema. |
